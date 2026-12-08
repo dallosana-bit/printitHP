@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds an installable APK:  ./scripts/build-apk.sh
+# Builds an installable APK:  ./scripts/buildApk.sh
 #
 # The result is a standalone app (JavaScript bundled inside), signed with the
 # standard debug key, for 64-bit ARM phones — i.e. practically every Android
@@ -18,10 +18,10 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 # This makes a copy of Java's list plus the proxy certificates that are already
 # trusted in the macOS keychain. Nothing is disabled; verification stays on.
 TRUST_DIR=".certs"
-TRUST_STORE="$TRUST_DIR/java-truststore.jks"
+TRUST_STORE="$TRUST_DIR/javaTruststore.jks"
 if [ ! -f "$TRUST_STORE" ]; then
   mkdir -p "$TRUST_DIR"
-  proxy_certs="$TRUST_DIR/proxy-certs.pem"
+  proxy_certs="$TRUST_DIR/proxyCerts.pem"
   : > "$proxy_certs"
   for name in certadmin goskope; do
     security find-certificate -a -c "$name" -p /Library/Keychains/System.keychain >> "$proxy_certs" 2>/dev/null || true
@@ -30,8 +30,8 @@ if [ ! -f "$TRUST_STORE" ]; then
     cp "$JAVA_HOME/lib/security/cacerts" "$TRUST_STORE"
     chmod u+w "$TRUST_STORE"
     # Split the bundle and import each certificate under its own alias.
-    awk -v dir="$TRUST_DIR" '/BEGIN CERTIFICATE/{n++} {print > (dir "/proxy-" n ".pem")}' "$proxy_certs"
-    for cert in "$TRUST_DIR"/proxy-[0-9]*.pem; do
+    awk -v dir="$TRUST_DIR" '/BEGIN CERTIFICATE/{n++} {print > (dir "/proxy" n ".pem")}' "$proxy_certs"
+    for cert in "$TRUST_DIR"/proxy[0-9]*.pem; do
       keytool -importcert -noprompt -trustcacerts -keystore "$TRUST_STORE" -storepass changeit \
         -alias "company-$(basename "$cert" .pem)-$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | tail -c 9 | tr -d ':\n')" \
         -file "$cert" >/dev/null 2>&1 || true

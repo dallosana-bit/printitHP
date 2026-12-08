@@ -1,7 +1,7 @@
 /** Renders one PDF page as a small image. */
 import { useEffect, useState } from 'react';
 
-import PdfPages from '../../modules/pdf-pages';
+import PdfPages from '../../modules/pdfPages';
 
 export interface PageThumbnail {
   /** The image file, or null until it is ready. */

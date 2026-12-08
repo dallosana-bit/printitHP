@@ -34,9 +34,9 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "printer-check": "npx --yes tsx scripts/printer-check.ts",
+    "printerCheck": "npx --yes tsx scripts/printerCheck.ts",
     "lint": "expo lint",
-    "mock-printer": "npx --yes tsx scripts/mock-printer.ts"
+    "mockPrinter": "npx --yes tsx scripts/mockPrinter.ts"
   },
   "private": true
 }

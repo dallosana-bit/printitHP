@@ -1,8 +1,8 @@
 /**
- * A fake printer for testing without paper:  npm run mock-printer
+ * A fake printer for testing without paper:  npm run mockPrinter
  *
  * It answers status requests, accepts print jobs, and saves every page image
- * it receives to dist/mock-printer/. In the app, add it by address:
+ * it receives to dist/mockPrinter/. In the app, add it by address:
  *   - from the Android emulator:  10.0.2.2:8631
  *   - from a phone on the same Wi-Fi:  <this computer's IP>:8631
  */
@@ -10,7 +10,7 @@ import http from 'node:http';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { decodeResponse, utf8Encode, ValueTag } from '../src/printer/ipp';
 
-const OUTPUT_DIR = 'dist/mock-printer';
+const OUTPUT_DIR = 'dist/mockPrinter';
 mkdirSync(OUTPUT_DIR, { recursive: true });
 
 type Attr = [tag: number, name: string, value: string | number | boolean | [number, number]];

@@ -1,8 +1,8 @@
 /**
  * Talks to a printer from your computer using the same code the app uses.
  *
- *   npx tsx scripts/printer-check.ts <host>                 status + dry-run validation
- *   npx tsx scripts/printer-check.ts <host> --print a.jpg   really print one JPEG page
+ *   npx tsx scripts/printerCheck.ts <host>                 status + dry-run validation
+ *   npx tsx scripts/printerCheck.ts <host> --print a.jpg   really print one JPEG page
  *
  * Optional: --media na_letter_8.5x11in | iso_a4_210x297mm   --mono   --draft
  */
@@ -25,7 +25,7 @@ import {
 const args = process.argv.slice(2);
 const host = args.find((arg) => !arg.startsWith('--') && !arg.endsWith('.jpg'));
 if (!host) {
-  console.error('Usage: npx tsx scripts/printer-check.ts <host> [--print page.jpg]');
+  console.error('Usage: npx tsx scripts/printerCheck.ts <host> [--print page.jpg]');
   process.exit(1);
 }
 const flag = (name: string) => args.includes(`--${name}`);

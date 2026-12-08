@@ -7,7 +7,7 @@
  */
 import { File } from 'expo-file-system';
 
-import PdfPages from '../../modules/pdf-pages';
+import PdfPages from '../../modules/pdfPages';
 import {
   PrinterError,
   cancelJob,

@@ -1,7 +1,7 @@
 /** Opens the PDF chosen for printing and removes its temporary files afterwards. */
 import { useEffect, useState } from 'react';
 
-import PdfPages, { type OpenedPdf } from '../../modules/pdf-pages';
+import PdfPages, { type OpenedPdf } from '../../modules/pdfPages';
 
 export interface PdfDocument {
   /** The opened file, or null while opening, after a failure, or in Expo Go. */

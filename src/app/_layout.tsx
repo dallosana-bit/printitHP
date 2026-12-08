@@ -20,7 +20,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="printers" options={{ title: 'Choose a printer' }} />
         <Stack.Screen name="print" options={{ title: 'Print' }} />
-        <Stack.Screen name="printer-page" options={{ title: 'Printer page' }} />
+        <Stack.Screen name="printerPage" options={{ title: 'Printer page' }} />
       </Stack>
     </PrinterProvider>
   );

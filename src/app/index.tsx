@@ -76,7 +76,7 @@ export default function HomeScreen() {
                   icon="globe-outline"
                   variant="secondary"
                   disabled={reachability !== 'online'}
-                  onPress={() => router.push('/printer-page')}
+                  onPress={() => router.push('/printerPage')}
                   style={styles.flex}
                 />
               )}

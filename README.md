@@ -80,7 +80,7 @@ A PDF is a set of drawing instructions, and interpreting them takes software
 that budget printers leave out. Asked what it accepts, the Ink Tank 410 lists
 JPEG and a few raster formats, and reports no PDF support at all.
 
-So the phone does the drawing. The Kotlin module in `modules/pdf-pages` uses
+So the phone does the drawing. The Kotlin module in `modules/pdfPages` uses
 Android's `PdfRenderer` to draw each page onto a white canvas at 300 dpi
 (2550 × 3300 pixels for Letter), turning landscape pages to fit, and saves it
 as a JPEG.
@@ -110,10 +110,10 @@ in-app browser so settings and maintenance are one tap away.
 | `src/printer/` | Printer protocol, discovery, paper sizes, print loop |
 | `src/hooks/` | Custom hooks holding each screen's state: chosen printer, Wi-Fi scan, opened PDF, page range, print run |
 | `src/ui/` | Shared buttons, cards, colors, page thumbnail and progress panel |
-| `modules/pdf-pages/` | Native Android code that turns PDF pages into JPEGs |
-| `scripts/build-apk.sh` | Builds the installable APK |
-| `scripts/printer-check.ts` | Talks to a printer from your computer with the app's own code |
-| `scripts/mock-printer.ts` | A fake printer that saves the pages it receives, for testing without paper |
+| `modules/pdfPages/` | Native Android code that turns PDF pages into JPEGs |
+| `scripts/buildApk.sh` | Builds the installable APK |
+| `scripts/printerCheck.ts` | Talks to a printer from your computer with the app's own code |
+| `scripts/mockPrinter.ts` | A fake printer that saves the pages it receives, for testing without paper |
 
 ## Build and install
 
@@ -128,7 +128,7 @@ Then:
 
 ```bash
 npm install
-./scripts/build-apk.sh
+./scripts/buildApk.sh
 ```
 
 The script writes `android/app/build/outputs/apk/release/app-release.apk`: a
@@ -144,7 +144,7 @@ python3 -m http.server 8080 --directory dist
 Android asks once to allow installing apps from that browser or file manager.
 
 If your computer sits behind a company proxy that inspects HTTPS (the script
-handles Netskope), the first build creates `.certs/java-truststore.jks`: Java's
+handles Netskope), the first build creates `.certs/javaTruststore.jks`: Java's
 usual trusted certificates plus the proxy's certificates from the macOS
 keychain. Without it Gradle downloads fail with "PKIX path building failed".
 
@@ -153,16 +153,16 @@ keychain. Without it Gradle downloads fail with "PKIX path building failed".
 ```bash
 npm run typecheck                       # TypeScript
 npx expo lint                           # lint
-npm run printer-check -- <printer-ip>   # status and a dry run; prints nothing
-npm run mock-printer                    # fake printer on port 8631
+npm run printerCheck -- <printer-ip>   # status and a dry run; prints nothing
+npm run mockPrinter                    # fake printer on port 8631
 npx expo start                          # dev server
 ```
 
-- `npm run printer-check -- <printer-ip> --print page.jpg` really prints one
+- `npm run printerCheck -- <printer-ip> --print page.jpg` really prints one
   JPEG page.
 - With the fake printer running, add it in the app by address: `10.0.2.2:8631`
   from the Android emulator, or `<your computer's IP>:8631` from a phone. Every
-  page the app sends is saved to `dist/mock-printer/`.
+  page the app sends is saved to `dist/mockPrinter/`.
 - Expo Go can run the app, but it does not contain the Kotlin module, so there
   the print screen only offers Android's system print dialog.
 
