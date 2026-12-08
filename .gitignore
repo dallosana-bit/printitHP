@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local Java trust store for builds behind a company proxy
+/.certs
+
+# build output of local native modules
+/modules/*/android/build/
