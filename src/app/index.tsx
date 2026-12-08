@@ -1,38 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as DocumentPicker from 'expo-document-picker';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { usePdfPicker } from '../hooks/usePdfPicker';
+import { usePrinter } from '../hooks/usePrinter';
 import { summarize } from '../printer/status';
-import { usePrinter } from '../state/printers';
 import { Button, Card, StatusDot } from '../ui/controls';
 import { colors, spacing } from '../ui/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { loaded, printer, info, reachability, findAgain } = usePrinter();
-  const [picking, setPicking] = useState(false);
-  const [pickError, setPickError] = useState<string | null>(null);
+  const pdfPicker = usePdfPicker();
 
   const choosePdf = async () => {
-    setPicking(true);
-    setPickError(null);
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: 'application/pdf',
-        copyToCacheDirectory: true,
-      });
-      if (!result.canceled && result.assets[0]) {
-        const asset = result.assets[0];
-        router.push({ pathname: '/print', params: { uri: asset.uri, name: asset.name } });
-      }
-    } catch {
-      setPickError('That file could not be opened. Try choosing it again.');
-    } finally {
-      setPicking(false);
-    }
+    const pdf = await pdfPicker.pick();
+    if (pdf) router.push({ pathname: '/print', params: { uri: pdf.uri, name: pdf.name } });
   };
 
   const status = summarize(info, reachability);
@@ -122,11 +106,13 @@ export default function HomeScreen() {
           label="Choose a PDF to print"
           icon="document-text-outline"
           onPress={choosePdf}
-          busy={picking}
+          busy={pdfPicker.picking}
           disabled={!printer}
           style={styles.choose}
         />
-        {pickError && <Text style={styles.error}>{pickError}</Text>}
+        {pdfPicker.failed && (
+          <Text style={styles.error}>That file could not be opened. Try choosing it again.</Text>
+        )}
 
         <Text style={styles.tip}>
           You can also open a PDF from another app — Files, WhatsApp, Gmail — and pick printitHP

@@ -88,7 +88,7 @@ as a JPEG.
 ### 4. Printing
 
 This printer also refuses jobs with more than one document, so a PDF is sent as
-a series of one-page jobs (`src/printer/print-job.ts`):
+a series of one-page jobs (`src/printer/printJob.ts`):
 
 1. Render the page to a JPEG
 2. Send it with the chosen copies, paper, color and quality
@@ -108,8 +108,8 @@ in-app browser so settings and maintenance are one tap away.
 | --- | --- |
 | `src/app/` | Screens: home, printer picker, print, printer page |
 | `src/printer/` | Printer protocol, discovery, paper sizes, print loop |
-| `src/state/` | Saved printer and saved print settings |
-| `src/ui/` | Shared buttons, cards and colors |
+| `src/hooks/` | Custom hooks holding each screen's state: chosen printer, Wi-Fi scan, opened PDF, page range, print run |
+| `src/ui/` | Shared buttons, cards, colors, page thumbnail and progress panel |
 | `modules/pdf-pages/` | Native Android code that turns PDF pages into JPEGs |
 | `scripts/build-apk.sh` | Builds the installable APK |
 | `scripts/printer-check.ts` | Talks to a printer from your computer with the app's own code |

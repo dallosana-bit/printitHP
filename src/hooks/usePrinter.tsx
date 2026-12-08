@@ -37,7 +37,8 @@ interface PrinterContextValue {
 
 const PrinterContext = createContext<PrinterContextValue | null>(null);
 
-export function PrinterProvider({ children }: { children: ReactNode }) {
+/** Holds the state itself. Runs once, inside PrinterProvider. */
+function usePrinterState(): PrinterContextValue {
   const [loaded, setLoaded] = useState(false);
   const [printer, setPrinter] = useState<SavedPrinter | null>(null);
   const [info, setInfo] = useState<PrinterInfo | null>(null);
@@ -145,14 +146,19 @@ export function PrinterProvider({ children }: { children: ReactNode }) {
     setReachability('checking');
   }, [store]);
 
-  const value = useMemo(
+  return useMemo(
     () => ({ loaded, printer, info, reachability, selectPrinter, forgetPrinter, refresh, findAgain }),
     [loaded, printer, info, reachability, selectPrinter, forgetPrinter, refresh, findAgain],
   );
+}
 
+/** Wraps the app so every screen shares the same printer state. */
+export function PrinterProvider({ children }: { children: ReactNode }) {
+  const value = usePrinterState();
   return <PrinterContext.Provider value={value}>{children}</PrinterContext.Provider>;
 }
 
+/** The chosen printer and its live status, from any screen. */
 export function usePrinter(): PrinterContextValue {
   const value = useContext(PrinterContext);
   if (!value) throw new Error('usePrinter must be used inside PrinterProvider');

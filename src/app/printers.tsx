@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,94 +10,27 @@ import {
   View,
 } from 'react-native';
 
-import {
-  localSubnet,
-  probe,
-  scanSubnet,
-  type FoundPrinter,
-  type ScanHandle,
-} from '../printer/discovery';
+import { useAddPrinterByAddress } from '../hooks/useAddPrinterByAddress';
+import { usePrinter } from '../hooks/usePrinter';
+import { usePrinterScan } from '../hooks/usePrinterScan';
+import type { FoundPrinter } from '../printer/discovery';
 import { summarize } from '../printer/status';
-import { usePrinter } from '../state/printers';
 import { Button, Card, StatusDot } from '../ui/controls';
 import { colors, radius, spacing } from '../ui/theme';
-
-type ScanState = 'scanning' | 'finished' | 'no-network';
 
 export default function PrintersScreen() {
   const router = useRouter();
   const { printer: current, selectPrinter } = usePrinter();
-
-  const [found, setFound] = useState<FoundPrinter[]>([]);
-  const [scanState, setScanState] = useState<ScanState>('scanning');
-  const [progress, setProgress] = useState(0);
-  const scan = useRef<ScanHandle | null>(null);
-
-  const [manualHost, setManualHost] = useState('');
-  const [manualBusy, setManualBusy] = useState(false);
-  const [manualError, setManualError] = useState<string | null>(null);
-
-  // Bumping this number starts a fresh scan (see the effect below).
-  const [scanRound, setScanRound] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    let handle: ScanHandle | null = null;
-
-    localSubnet().then((subnet) => {
-      if (cancelled) return;
-      if (!subnet) {
-        setScanState('no-network');
-        return;
-      }
-      handle = scanSubnet(subnet, {
-        onFound: (printer) =>
-          setFound((list) =>
-            list.some((item) => item.printer.host === printer.printer.host)
-              ? list
-              : [...list, printer],
-          ),
-        onProgress: (checked, total) => setProgress(checked / total),
-      });
-      scan.current = handle;
-      handle.done.then(() => {
-        if (!cancelled) setScanState('finished');
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      handle?.cancel();
-    };
-  }, [scanRound]);
-
-  const searchAgain = () => {
-    setFound([]);
-    setProgress(0);
-    setScanState('scanning');
-    setScanRound((round) => round + 1);
-  };
+  const scan = usePrinterScan();
 
   const choose = (item: FoundPrinter) => {
-    scan.current?.cancel();
+    scan.stop();
     selectPrinter(item.printer, item.info);
     router.back();
   };
 
-  const addManually = async () => {
-    if (!manualHost.trim()) return;
-    setManualBusy(true);
-    setManualError(null);
-    try {
-      choose(await probe(manualHost));
-    } catch {
-      setManualError(
-        'No printer answered at that address. Check the number on the printer’s network page.',
-      );
-    } finally {
-      setManualBusy(false);
-    }
-  };
+  const manual = useAddPrinterByAddress(choose);
+  const { found, state: scanState, progress, searchAgain } = scan;
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -177,25 +109,29 @@ export default function PrintersScreen() {
           The printer’s IP address is on its network settings page, for example 192.168.1.20.
         </Text>
         <TextInput
-          value={manualHost}
-          onChangeText={setManualHost}
+          value={manual.address}
+          onChangeText={manual.setAddress}
           placeholder="192.168.1.20"
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
           returnKeyType="go"
-          onSubmitEditing={addManually}
+          onSubmitEditing={manual.submit}
           accessibilityLabel="Printer address"
           style={styles.input}
         />
-        {manualError && <Text style={styles.error}>{manualError}</Text>}
+        {manual.failed && (
+          <Text style={styles.error}>
+            No printer answered at that address. Check the number on the printer’s network page.
+          </Text>
+        )}
         <Button
           label="Add printer"
           variant="secondary"
-          onPress={addManually}
-          busy={manualBusy}
-          disabled={!manualHost.trim()}
+          onPress={manual.submit}
+          busy={manual.busy}
+          disabled={!manual.canSubmit}
         />
       </Card>
     </ScrollView>

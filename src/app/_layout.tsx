@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import { PrinterProvider } from '../state/printers';
+import { PrinterProvider } from '../hooks/usePrinter';
 import { colors } from '../ui/theme';
 
 export default function RootLayout() {
